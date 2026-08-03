@@ -1,0 +1,36 @@
+[
+  {
+    "id": "1785732950384",
+    "userId": "vijay_boss",
+    "type": "comment",
+    "fromUser": "vjraj",
+    "postId": "1784870705240",
+    "text": "dfsvfdef",
+    "createdAt": "2026-08-03T04:55:50.384Z"
+  },
+  {
+    "id": "1785733209396",
+    "userId": "vijay_boss",
+    "type": "comment",
+    "fromUser": "vjraj",
+    "postId": "1784870705240",
+    "text": "skhjbfsdvgfbidbf",
+    "createdAt": "2026-08-03T05:00:09.396Z"
+  },
+  {
+    "id": "1785733211958",
+    "userId": "vijay_boss",
+    "type": "comment",
+    "fromUser": "vjraj",
+    "postId": "1784870705240",
+    "text": "cdschbdscdskf",
+    "createdAt": "2026-08-03T05:00:11.958Z"
+  },
+  {
+    "id": "1785734029432",
+    "userId": "vijay_boss",
+    "type": "follow",
+    "fromUser": "vjraj",
+    "createdAt": "2026-08-03T05:13:49.432Z"
+  }
+]

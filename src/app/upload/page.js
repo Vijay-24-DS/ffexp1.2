@@ -1,10 +1,13 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { fetchPosts, fetchStories } from "@/lib/features/posts/postsSlice";
 import styles from "./upload.module.css";
 
 export default function Upload() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [user, setUser] = useState(null);
   const [file, setFile] = useState(null);
   const fileInputRef = useRef(null);
@@ -43,6 +46,11 @@ export default function Upload() {
       });
 
       if (res.ok) {
+        if (type === "post") {
+          dispatch(fetchPosts());
+        } else {
+          dispatch(fetchStories());
+        }
         router.push("/");
       } else {
         const data = await res.json();

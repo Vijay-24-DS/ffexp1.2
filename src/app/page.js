@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSelector, useDispatch } from "react-redux";
+import { fetchPosts, fetchStories, selectAllPosts, selectAllStories, selectPostsStatus, addComment, addNotification } from "@/lib/features/posts/postsSlice";
+import Link from "next/link";
 import styles from "./page.module.css";
 
 function timeAgo(dateStr) {
@@ -18,9 +21,11 @@ function timeAgo(dateStr) {
 
 export default function Home() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [user, setUser] = useState(null);
-  const [posts, setPosts] = useState([]);
-  const [stories, setStories] = useState([]);
+  const posts = useSelector(selectAllPosts);
+  const stories = useSelector(selectAllStories);
+  const status = useSelector(selectPostsStatus);
   const [loading, setLoading] = useState(true);
   const [likedPosts, setLikedPosts] = useState(new Set());
   const [savedPosts, setSavedPosts] = useState(new Set());
@@ -33,26 +38,11 @@ export default function Home() {
       router.push("/login");
     } else {
       setUser(JSON.parse(storedUser));
-      fetchData();
-    }
-  }, [router]);
-
-  const fetchData = async () => {
-    try {
-      const [postsRes, storiesRes] = await Promise.all([
-        fetch("/api/posts"),
-        fetch("/api/stories"),
-      ]);
-      const postsData = await postsRes.json();
-      const storiesData = await storiesRes.json();
-      setPosts(postsData);
-      setStories(storiesData);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    } finally {
+      dispatch(fetchPosts());
+      dispatch(fetchStories());
       setLoading(false);
     }
-  };
+  }, [router, dispatch]);
 
   // Story viewer auto-close
   useEffect(() => {
@@ -74,11 +64,24 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [viewingStory]);
 
-  const toggleLike = (postId) => {
+  const toggleLike = (post) => {
     setLikedPosts((prev) => {
       const next = new Set(prev);
-      if (next.has(postId)) next.delete(postId);
-      else next.add(postId);
+      const isLiked = next.has(post.id);
+      if (isLiked) {
+        next.delete(post.id);
+      } else {
+        next.add(post.id);
+        // Send notification
+        if (user.username !== post.userId) {
+          dispatch(addNotification({
+            userId: post.userId,
+            type: 'like',
+            fromUser: user.username,
+            postId: post.id
+          }));
+        }
+      }
       return next;
     });
   };
@@ -154,7 +157,7 @@ export default function Home() {
         </div>
       )}
 
-      {loading ? (
+      {loading || status === 'loading' ? (
         <SkeletonLoader />
       ) : (
         <div className={styles.mainContent}>
@@ -166,7 +169,9 @@ export default function Home() {
                   <div className={styles.storyRing}>
                     <img src={getUserAvatar(story.userId)} alt={story.userId} className={styles.storyImg} />
                   </div>
-                  <span className={styles.storyUser}>{story.userId}</span>
+                  <Link href={`/profile/${story.userId}`} onClick={(e) => e.stopPropagation()} style={{textDecoration: 'none', color: 'inherit'}}>
+                    <span className={styles.storyUser}>{story.userId}</span>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -179,9 +184,13 @@ export default function Home() {
                 {/* Header */}
                 <div className={styles.postHeader}>
                   <div className={styles.postHeaderLeft}>
-                    <img src={getUserAvatar(post.userId)} alt={post.userId} className={styles.postAvatar} />
+                    <Link href={`/profile/${post.userId}`}>
+                      <img src={getUserAvatar(post.userId)} alt={post.userId} className={styles.postAvatar} />
+                    </Link>
                     <div>
-                      <span className={styles.postUser}>{post.userId}</span>
+                      <Link href={`/profile/${post.userId}`} style={{textDecoration: 'none', color: 'inherit'}}>
+                        <span className={styles.postUser}>{post.userId}</span>
+                      </Link>
                       <span className={styles.postTime}>• {timeAgo(post.createdAt)}</span>
                     </div>
                   </div>
@@ -207,7 +216,7 @@ export default function Home() {
                   <div className={styles.actionBtnGroup}>
                     <button
                       className={`${styles.actionBtn} ${likedPosts.has(post.id) ? styles.liked : ""}`}
-                      onClick={() => toggleLike(post.id)}
+                      onClick={() => toggleLike(post)}
                       title="Like"
                     >
                       {likedPosts.has(post.id) ? "❤️" : "🤍"}
@@ -231,10 +240,44 @@ export default function Home() {
                   </div>
                 )}
 
-                {/* Comment */}
-                <div className={styles.addComment}>
-                  <input type="text" placeholder="Add a comment..." className={styles.commentInput} />
-                </div>
+                {/* Comments List */}
+                {post.comments && post.comments.length > 0 && (
+                  <div className={styles.postComments} style={{ padding: "0 16px 8px", fontSize: "14px" }}>
+                    {post.comments.map(c => (
+                      <div key={c.id} style={{ marginBottom: "4px" }}>
+                        <Link href={`/profile/${c.userId}`} style={{textDecoration: 'none', color: 'inherit'}}>
+                          <strong>{c.userId}</strong>
+                        </Link>{" "}
+                        {c.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Comment Input */}
+                <form 
+                  className={styles.addComment} 
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const text = e.target.elements.comment.value.trim();
+                    if (text) {
+                      dispatch(addComment({ postId: post.id, userId: user.username, text }));
+                      if (user.username !== post.userId) {
+                        dispatch(addNotification({
+                          userId: post.userId,
+                          type: 'comment',
+                          fromUser: user.username,
+                          postId: post.id,
+                          text
+                        }));
+                      }
+                      e.target.reset();
+                    }
+                  }}
+                >
+                  <input name="comment" type="text" placeholder="Add a comment..." className={styles.commentInput} />
+                  <button type="submit" style={{ background: 'none', border: 'none', color: '#0095f6', fontWeight: 'bold', cursor: 'pointer', padding: '0 8px' }}>Post</button>
+                </form>
               </div>
             ))}
             {posts.length === 0 && (

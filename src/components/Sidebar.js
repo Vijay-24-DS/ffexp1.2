@@ -13,12 +13,12 @@ export default function Sidebar() {
 
   const navItems = [
     { href: "/", icon: "🏠", label: "Home", match: (p) => p === "/" },
-    { href: "#", icon: "🔍", label: "Search", match: () => false },
-    { href: "#", icon: "🧭", label: "Explore", match: () => false },
-    { href: "#", icon: "💬", label: "Messages", match: () => false },
-    { href: "#", icon: "❤️", label: "Notifications", match: () => false },
+    { href: "/search", icon: "🔍", label: "Search", match: (p) => p === "/search" },
+    { href: "/explore", icon: "🧭", label: "Explore", match: (p) => p === "/explore" },
+    { href: "/messages", icon: "💬", label: "Messages", match: (p) => p === "/messages" },
+    { href: "/notifications", icon: "❤️", label: "Notifications", match: (p) => p === "/notifications" },
     { href: "/upload", icon: "➕", label: "Create", match: (p) => p === "/upload" },
-    { href: "/profile", icon: "👤", label: "Profile", match: (p) => p.startsWith("/profile") },
+    { href: "/profile", icon: "👤", label: "Profile", match: (p) => p === "/profile" },
   ];
 
   return (

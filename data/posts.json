@@ -6,6 +6,26 @@
     "caption": "",
     "likes": 0,
     "isArchived": false,
-    "createdAt": "2026-07-24T05:25:05.240Z"
+    "createdAt": "2026-07-24T05:25:05.240Z",
+    "comments": [
+      {
+        "id": "1785732950869",
+        "userId": "vjraj",
+        "text": "dfsvfdef",
+        "createdAt": "2026-08-03T04:55:50.869Z"
+      },
+      {
+        "id": "1785733209414",
+        "userId": "vjraj",
+        "text": "skhjbfsdvgfbidbf",
+        "createdAt": "2026-08-03T05:00:09.414Z"
+      },
+      {
+        "id": "1785733211972",
+        "userId": "vjraj",
+        "text": "cdschbdscdskf",
+        "createdAt": "2026-08-03T05:00:11.972Z"
+      }
+    ]
   }
 ]

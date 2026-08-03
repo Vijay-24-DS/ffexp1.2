@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useSelector, useDispatch } from "react-redux";
+import { fetchPosts, fetchStories, deletePost, archivePost, selectPostsByUser, selectStoriesByUser, selectPostsStatus } from "@/lib/features/posts/postsSlice";
 import Link from "next/link";
 import styles from "./profile.module.css";
 import homeStyles from "../page.module.css"; // Reuse story modal CSS
@@ -20,9 +22,14 @@ function timeAgo(dateStr) {
 
 export default function Profile() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [user, setUser] = useState(null);
-  const [posts, setPosts] = useState([]);
-  const [stories, setStories] = useState([]);
+  
+  // Use memoized selectors (Exp 1.2.2)
+  const posts = useSelector((state) => selectPostsByUser(state, user?.username));
+  const stories = useSelector((state) => selectStoriesByUser(state, user?.username));
+  const status = useSelector(selectPostsStatus);
+  
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(null); // post id of open menu
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -73,19 +80,15 @@ export default function Profile() {
 
   const fetchUserData = async (userId, username) => {
     try {
-      const [userRes, postsRes, storiesRes] = await Promise.all([
-        fetch(`/api/users/${userId}`),
-        fetch("/api/posts"),
-        fetch("/api/stories"),
-      ]);
+      const userRes = await fetch(`/api/users/${userId}`);
       const userData = await userRes.json();
-      const allPosts = await postsRes.json();
-      const allStories = await storiesRes.json();
 
       setUser(userData);
       localStorage.setItem("user", JSON.stringify(userData));
-      setPosts(allPosts.filter((p) => p.userId === username));
-      setStories(allStories.filter((s) => s.userId === username));
+      
+      // Dispatch Redux actions instead of local fetch
+      dispatch(fetchPosts());
+      dispatch(fetchStories());
     } catch (error) {
       console.error("Failed to fetch data:", error);
     } finally {
@@ -118,13 +121,7 @@ export default function Profile() {
     if (!confirm("Are you sure you want to delete this post?")) return;
 
     try {
-      const res = await fetch(`/api/posts/${postId}`, {
-        method: "DELETE",
-      });
-
-      if (res.ok) {
-        setPosts(posts.filter((p) => p.id !== postId));
-      }
+      await dispatch(deletePost(postId)).unwrap();
     } catch (error) {
       console.error("Failed to delete post", error);
     }
@@ -133,15 +130,7 @@ export default function Profile() {
 
   const handleArchivePost = async (postId) => {
     try {
-      const res = await fetch(`/api/posts/${postId}/archive`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isArchived: true }),
-      });
-
-      if (res.ok) {
-        setPosts(posts.filter((p) => p.id !== postId));
-      }
+      await dispatch(archivePost(postId)).unwrap();
     } catch (error) {
       console.error("Failed to archive post", error);
     }
@@ -153,7 +142,7 @@ export default function Profile() {
     router.push("/login");
   };
 
-  if (!user || loading) return <div className="loading">Loading...</div>;
+  if (!user || loading || status === 'loading') return <div className="loading">Loading...</div>;
 
   return (
     <div className={`container ${styles.profileContainer}`}>
@@ -255,6 +244,8 @@ export default function Profile() {
           <div className={styles.statsRow}>
             <span><strong>{posts.length}</strong> posts</span>
             <span><strong>{stories.length}</strong> stories</span>
+            <span><strong>{user.followers?.length || 0}</strong> followers</span>
+            <span><strong>{user.following?.length || 0}</strong> following</span>
           </div>
           <div className={styles.bio}>
             <strong>{user.fullName}</strong>
