@@ -1,0 +1,55 @@
+.editContainer {
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
+  animation: fadeIn 0.4s ease;
+}
+
+.editBox {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: var(--shadow-sm);
+}
+
+.editBox h2 {
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inputGroup label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.error {
+  color: var(--error-color);
+  margin-top: 15px;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.success {
+  color: var(--success-color);
+  margin-top: 15px;
+  text-align: center;
+  font-weight: 600;
+  animation: fadeIn 0.3s ease;
+}

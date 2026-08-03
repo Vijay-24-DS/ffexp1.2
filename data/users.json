@@ -1,0 +1,21 @@
+[
+  {
+    "id": "1784869008001",
+    "username": "vijay_boss",
+    "identifier": "vijaycuwork@gmail.com",
+    "fullName": "Vijay",
+    "password": "123",
+    "profilePic": "/uploads/profile-1784869008001-1784870012779.jpg",
+    "createdAt": "2026-07-24T04:56:48.001Z",
+    "bio": ""
+  },
+  {
+    "id": "1785730049145",
+    "username": "vjraj",
+    "identifier": "vjraj2009@gmail.cpm",
+    "fullName": "VjBoss",
+    "password": "Vijay@123",
+    "profilePic": null,
+    "createdAt": "2026-08-03T04:07:29.145Z"
+  }
+]
